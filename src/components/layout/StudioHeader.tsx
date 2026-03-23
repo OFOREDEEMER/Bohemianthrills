@@ -1,0 +1,124 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { ModeToggle } from "./ModeToggle";
+import type { HeaderUser } from "./Header";
+
+interface Props {
+  user: HeaderUser | null;
+  unreadCount?: number;
+}
+
+export function StudioHeader({ user, unreadCount = 0 }: Props) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--color-border-default)] bg-[var(--color-surface-base)]">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <Link
+            href="/"
+            className="shrink-0 font-display text-lg font-medium text-[var(--color-text-primary)]"
+          >
+            Bohemian Thrills
+          </Link>
+          {user && <ModeToggle />}
+          <span className="hidden font-mono text-xs uppercase tracking-widest text-[var(--color-text-tertiary)] sm:inline">
+            Studio
+          </span>
+        </div>
+
+        {user ? (
+          <div className="flex items-center gap-3">
+            <NotificationBell initialCount={unreadCount} />
+            <details className="relative hidden md:block">
+              <summary className="cursor-pointer list-none font-mono text-sm text-[var(--color-text-primary)] marker:hidden [&::-webkit-details-marker]:hidden">
+                @{user.username}{" "}
+                <span className="text-[var(--color-text-tertiary)]">▾</span>
+              </summary>
+              <div className="absolute right-0 mt-2 min-w-[10rem] rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-surface-raised)] py-1 shadow-lg">
+                <Link
+                  href="/signal"
+                  className="block px-3 py-2 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-overlay)] hover:text-[var(--color-text-primary)]"
+                >
+                  Open Signal
+                </Link>
+                <Link
+                  href={`/${user.username}`}
+                  className="block px-3 py-2 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-overlay)] hover:text-[var(--color-text-primary)]"
+                >
+                  Profile
+                </Link>
+                <form
+                  action="/sign-out"
+                  method="POST"
+                  className="border-t border-[var(--color-border-subtle)]"
+                >
+                  <button
+                    type="submit"
+                    className="w-full px-3 py-2 text-left text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-overlay)] hover:text-[var(--color-text-primary)]"
+                  >
+                    Sign out
+                  </button>
+                </form>
+              </div>
+            </details>
+          </div>
+        ) : (
+          <div className="hidden md:flex md:items-center md:gap-2">
+            <Link
+              href="/sign-in"
+              className="rounded-[var(--radius-md)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-surface-overlay)]"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/sign-up"
+              className="rounded-[var(--radius-md)] bg-[var(--color-brand-primary)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-inverse)] transition-opacity hover:opacity-90"
+            >
+              Sign Up
+            </Link>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="p-2 text-[var(--color-text-primary)] md:hidden"
+          onClick={() => setMobileOpen((o) => !o)}
+          aria-label="Toggle menu"
+        >
+          {mobileOpen ? "✕" : "☰"}
+        </button>
+      </div>
+
+      {mobileOpen && user && (
+        <div className="border-t border-[var(--color-border-default)] bg-[var(--color-surface-raised)] px-4 py-3 md:hidden">
+          <Link
+            href="/signal"
+            className="block py-2 text-[var(--color-text-secondary)]"
+            onClick={() => setMobileOpen(false)}
+          >
+            Open Signal
+          </Link>
+          <Link
+            href={`/${user.username}`}
+            className="block py-2 text-[var(--color-text-secondary)]"
+            onClick={() => setMobileOpen(false)}
+          >
+            Profile
+          </Link>
+          <form action="/sign-out" method="POST" className="mt-2">
+            <button
+              type="submit"
+              className="rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-surface-overlay)]"
+            >
+              Sign out
+            </button>
+          </form>
+        </div>
+      )}
+    </header>
+  );
+}
